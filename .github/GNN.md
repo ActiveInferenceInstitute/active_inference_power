@@ -4,8 +4,8 @@
 `gnn-conformance`. Its source of truth is
 [`models/gnn-pin.json`](../models/gnn-pin.json), schema
 `gnn-importer-pin/v1`, pinning
-`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.2.1`,
-version `5.2.1`, commit `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`,
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.3.0`,
+version `5.3.0`, commit `8db7dab691a9707854f7aa9622b3e2c269383332`,
 with parser entry point `gnn.parsers.markdown_parser:MarkdownGNNParser`.
 
 The job clones that repository at the pinned tag into
