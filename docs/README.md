@@ -53,6 +53,7 @@
 | [figure_accessibility.md](publication/figure_accessibility.md) | Read-only generated-figure accessibility audit |
 | [scripts/README.md](../scripts/README.md) | CLI roles, including the non-release fast-bundle integrity audit |
 | [controlled_renderer.md](publication/controlled_renderer.md) | Public reproducibility boundary and controlled publication renderer |
+| [manuscript/README.md](manuscript/README.md) | Manuscript sections and source-to-render instructions |
 | [rendering_pipeline.md](publication/rendering_pipeline.md) | Maintainer candidate generation and controlled-renderer runbook |
 | [release_review.md](publication/release_review.md) | Read-only review and rendered-bundle finalization |
 | [publication_metadata.md](publication/publication_metadata.md) | Prospective GitHub/Zenodo handoff and DOI identity policy |

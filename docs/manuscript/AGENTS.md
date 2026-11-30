@@ -1,9 +1,10 @@
 # Manuscript agent guide
 
-The Markdown files here are source templates. The resolved manuscript under
-the selected bundle root's `docs/manuscript/` directory (default:
-`output/manuscript/`), all quantitative tables, figure PNGs, registry metadata,
-and quality receipts are generated artifacts: never repair them by hand.
+The Markdown files in `docs/manuscript/` are source templates. Hydration
+writes the resolved manuscript to `manuscript/` under the selected bundle root
+(`output/manuscript/` for the default root). The resolved manuscript,
+quantitative tables, figure PNGs, registry metadata, and quality receipts
+are generated artifacts. Never repair them by hand.
 
 ## Reader and claim contract
 
@@ -56,6 +57,6 @@ and quality receipts are generated artifacts: never repair them by hand.
 When changing methods or prose that affects a rendered claim, update the
 corresponding methodology/setup/claim documentation and real tests, then
 regenerate results, quality, variables, figures, and the resolved manuscript
-before rendering through the controlled release environment. Follow
-`../docs/publication/rendering_pipeline.md`; do not finalize or publish a bundle unless the
-separate release authority has been granted.
+before rendering through the controlled release environment. Follow the
+[rendering pipeline](../publication/rendering_pipeline.md) and obtain release
+authority before finalizing or publishing a bundle.

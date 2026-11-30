@@ -1,9 +1,10 @@
 # Manuscript directory
 
-The Markdown files are source templates. Numbers that vary with the experiment
-use substitution tokens produced by `src/active_inference_power/manuscript_variables.py`; the renderer
-consumes the resolved copies under the selected bundle root's `docs/manuscript/`
-directory (default: `output/manuscript/`).
+The Markdown files in `docs/manuscript/` are source templates. Numbers that
+vary with the experiment use substitution tokens produced by
+`src/active_inference_power/manuscript_variables.py`. Hydration writes the
+copies used by the renderer to `manuscript/` under the selected bundle root
+(`output/manuscript/` for the default root).
 
 ## Sections
 
