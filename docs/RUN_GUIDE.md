@@ -110,7 +110,7 @@ job dependencies, timeouts, and setup steps.
 | CI responsibility | Shared gate mapping |
 |---|---|
 | Static source and package checks, once in the shared Python 3.14 matrix environment | `./run.sh lint types docs package` |
-| Python test matrix, retaining Python 3.11, 3.12, 3.13, and 3.14 | test-full in each matrix cell |
+| Python test matrix for Python 3.12, 3.13, and 3.14 | test-full in each matrix cell |
 | `gnn-conformance` / `gnn conformance (pinned)` | Provision pinned upstream checkout, then gnn |
 | Fast scientific artifacts within the Python 3.14 test lane | Generate results before test-full; reuse its quality receipt for hydration, audits, and examples afterward |
 
