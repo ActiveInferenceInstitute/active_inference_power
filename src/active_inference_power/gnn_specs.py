@@ -357,10 +357,13 @@ def parse_spec(text: str, *, source: str = "<string>") -> GnnSpec:
     variables: dict[str, GnnVariable] = {}
     for name, (dims, dtype) in declarations.items():
         value = parameter_values.get(name)
-        variable = GnnVariable(name=name, dims=dims, dtype=dtype, value=value)
-        if value is not None and value.size != variable_size(dims):
-            raise GnnSpecError(f"{source}: variable {name!r} size mismatch between declaration and values")
-        variables[name] = variable
+        if value is not None:
+            if value.size != variable_size(dims):
+                raise GnnSpecError(f"{source}: variable {name!r} size mismatch between declaration and values")
+            # A literal is read against its declaration (GNN >= 6.0.0): a declared
+            # vector stays a vector and a declared 1xN matrix stays a matrix.
+            value = value.reshape(dims)
+        variables[name] = GnnVariable(name=name, dims=dims, dtype=dtype, value=value)
     unknown_parameters = sorted(set(parameter_values) - set(declarations))
     if unknown_parameters:
         raise GnnSpecError(f"{source}: InitialParameterization names undeclared variables: {unknown_parameters}")

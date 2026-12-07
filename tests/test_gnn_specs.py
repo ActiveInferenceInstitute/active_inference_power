@@ -63,10 +63,10 @@ SHIPPED_SPECS = sorted((ROOT / SPEC_DIRNAME).glob("*.gnn.md"))
 
 #: The canonical workstream pin. Bumping it is a deliberate act: this test pins
 #: the pin, so a silent re-pin cannot pass unnoticed.
-CANONICAL_TAG = "v5.4.0"
-CANONICAL_COMMIT = "e2bba8ae2bb5c656558a59cfa5927229f3f4e436"
-CANONICAL_VERSION = "5.4.0"
-CANONICAL_RECORDED = "2026-11-30"
+CANONICAL_TAG = "v6.0.0"
+CANONICAL_COMMIT = "574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+CANONICAL_VERSION = "6.0.0"
+CANONICAL_RECORDED = "2026-12-06"
 
 #: Normative required sections of the GNN v1 compliance contract
 #: (``gnn.schemas.section_contract.REQUIRED_SECTIONS``); the pinned upstream
@@ -148,7 +148,7 @@ def upstream_run(tmp_path_factory: pytest.TempPathFactory) -> UpstreamRun:
 
 
 def test_pin_file_names_the_canonical_release() -> None:
-    """The shipped pin is the canonical workstream pin (v5.4.0)."""
+    """The shipped pin is the canonical workstream pin (v6.0.0)."""
     data = json.loads(PIN_PATH.read_text(encoding="utf-8"))
     assert data["tag"] == CANONICAL_TAG
     assert data["commit"] == CANONICAL_COMMIT
@@ -271,6 +271,25 @@ def test_runtime_matrices_rejects_unknown_specification() -> None:
     """An unregistered specification name is an explicit error."""
     with pytest.raises(GnnSpecError, match="no runtime model is registered"):
         runtime_matrices("not_a_shipped_spec")
+
+
+def test_parameter_literals_follow_their_declared_shape() -> None:
+    """A literal is read against its declaration, as the pinned GNN >= 6.0.0 reader does.
+
+    ``{(0.0, 0.0)}`` is a vector for a ``[2]`` declaration and a row for a
+    ``[1,2]`` declaration; a declared matrix keeps its rows.
+    """
+    text = (ROOT / SPEC_DIRNAME / "sequential_evidence_agent.gnn.md").read_text(encoding="utf-8")
+    spec = parse_spec(text)
+    assert spec.variables["C"].dims == (2,)
+    assert spec.variables["C"].value is not None
+    assert spec.variables["C"].value.shape == (2,)
+    assert spec.variables["A"].value is not None
+    assert spec.variables["A"].value.shape == (2, 2)
+    row = parse_spec(text.replace("C[2,type=float]", "C[1,2,type=float]"))
+    assert row.variables["C"].value is not None
+    assert row.variables["C"].value.shape == (1, 2)
+    assert spec_digest(spec)["parameters"]["C"] == [0.0, 0.0]  # type: ignore[index]
 
 
 def test_binding_issues_flag_every_disagreement() -> None:
@@ -570,8 +589,8 @@ def test_conformance_check_discriminates_on_a_duplicated_value_block(
     upstream = normalize_upstream_digest(upstream_run.payload["specs"][str(upstream_run.mutant.resolve())])
     project_parameters = cast(dict[str, Any], project["parameters"])
     upstream_parameters = cast(dict[str, Any], upstream["parameters"])
-    assert project_parameters["C"] == [[0.5, 0.5]]
-    assert upstream_parameters["C"] == [[0.0, 0.0]]
+    assert project_parameters["C"] == [0.5, 0.5]
+    assert upstream_parameters["C"] == [0.0, 0.0]
     assert any(
         issue.startswith("parameters['C']") for issue in digest_divergences(project, upstream)
     )

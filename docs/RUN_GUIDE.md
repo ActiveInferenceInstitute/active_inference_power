@@ -70,9 +70,9 @@ execution-source allowlist and does not change GNN ownership or pins.
 
 The authoritative pin is [`models/gnn-pin.json`](../models/gnn-pin.json), using
 schema `gnn-importer-pin/v1`. It identifies
-`ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v5.4.0`,
-version `5.4.0`, and exact commit
-`e2bba8ae2bb5c656558a59cfa5927229f3f4e436`. The parser entry point is
+`ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v6.0.0`,
+version `6.0.0`, and exact commit
+`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. The parser entry point is
 `gnn.parsers.markdown_parser:MarkdownGNNParser`; the pin also retains its
 recording dates. Do not replace this identity with the current upstream branch.
 
