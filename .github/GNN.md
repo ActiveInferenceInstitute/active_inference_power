@@ -4,8 +4,8 @@
 `gnn-conformance`. Its source of truth is
 [`models/gnn-pin.json`](../models/gnn-pin.json), schema
 `gnn-importer-pin/v1`, pinning
-`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.4.0`,
-version `5.4.0`, commit `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`,
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v6.0.0`,
+version `6.0.0`, commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`,
 with parser entry point `gnn.parsers.markdown_parser:MarkdownGNNParser`.
 
 The job clones that repository at the pinned tag into
@@ -67,3 +67,17 @@ provisions its own CI checkout separately.
 CI uses `astral-sh/setup-uv` at
 `68559e99cc807c1eb7e9238fd43a15bba460eec2`, selecting uv `0.13.6`;
 it does not use an organization composite setup action.
+
+## Optional v6.0.0 type check: one documented finding
+
+GNN v6.0.0 adds `python -m gnn.importers check --typecheck`. The arm does not
+run it, because it reports one finding that is a checker limitation rather than
+a specification error:
+`models/reference_action_loop.gnn.md` declares an action-conditioned likelihood
+`A[6,2,8]` (`A[action, observation, state]`) and transition `B[6,8,8]`
+(`B[action, next_state, state]`). The type checker reads the second axis of
+`A` as the state axis and reports `A[6,2] column count (2) != s[8]`. The
+runtime binding in `scripts/validate_gnn_specs.py` checks the declared axes
+against `make_reference_action_scenario`, so the shapes are correct as
+declared. The limitation is reported upstream; enable `--typecheck` here once
+the checker accepts a leading action axis.
