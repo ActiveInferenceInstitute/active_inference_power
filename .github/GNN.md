@@ -8,6 +8,10 @@
 version `6.0.0`, commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`,
 with parser entry point `gnn.parsers.markdown_parser:MarkdownGNNParser`.
 
+Hosted GitHub Actions is currently unavailable for the organization, so the job
+does not run; the evidence is a local `./run.sh gnn` with
+`ACTIVE_INFERENCE_POWER_GNN_ROOT` set to a provisioned pinned checkout.
+
 The job clones that repository at the pinned tag into
 `../Generalized_Notation_Notation`, asserts the checkout's `HEAD` equals the
 pin commit, installs it into its own virtual environment, and exports
