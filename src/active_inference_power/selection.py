@@ -321,7 +321,9 @@ def _choose_target(
     if not evidence_observable:
         if strategy == "round_robin":
             return int(evidence[-1][1]), 1.0
-        counts = np.bincount(np.asarray([target for _, target in evidence]), minlength=family_size)
+        counts = np.bincount(
+            np.asarray([target for _, target in evidence], dtype=np.intp), minlength=family_size
+        )
         return int(np.argmin(counts)), 1.0
     if strategy == "minimum_p":
         value, target = min(evidence, key=lambda item: (item[0], item[1]))
@@ -329,7 +331,9 @@ def _choose_target(
     if strategy == "round_robin":
         target = int(evidence[-1][1])
         return target, float(evidence[-1][0])
-    counts = np.bincount(np.asarray([target for _, target in evidence]), minlength=family_size)
+    counts = np.bincount(
+        np.asarray([target for _, target in evidence], dtype=np.intp), minlength=family_size
+    )
     target = int(np.argmin(counts))
     value = min((value for value, candidate in evidence if candidate == target), default=1.0)
     return target, float(value)
