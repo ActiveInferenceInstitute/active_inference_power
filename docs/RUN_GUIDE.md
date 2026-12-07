@@ -104,6 +104,14 @@ CI job key is `gnn-conformance` and its display name is
 
 ## CI mapping
 
+**Hosted CI is currently unavailable.** GitHub Actions is turned off for the
+ActiveInferenceInstitute organization, so the workflow below does not run and a
+hosted run is not evidence. The evidence for a change is a local run of
+`./run.sh all` (with `ACTIVE_INFERENCE_POWER_GNN_ROOT` pointing at a
+provisioned pinned GNN checkout for the `gnn` arm), or `./run.sh fast` for
+source-only edits. The workflow file is kept as the contract for when hosted
+CI returns.
+
 The [workflow source](../.github/workflows/ci.yml) remains authoritative for
 job dependencies, timeouts, and setup steps.
 
