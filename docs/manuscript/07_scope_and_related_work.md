@@ -146,7 +146,9 @@ all active-inference architectures or applications. The real `pymdp` agent and
 closed-form oracle establish semantic agreement for the declared likelihood
 and transition objects; they do not establish that every active-inference
 implementation has the same statistical behavior. The software context is
-documented by the `pymdp` library paper [@heins2022pymdp].
+documented by the `pymdp` library paper [@heins2022pymdp]. The frozen manuscript
+metadata records `inferactively-pymdp==1.0.3` as the dependency at the v1.0.0
+release, while the current package pin is `1.0.5`.
 
 ## From belief states to executable evidence interfaces
 
