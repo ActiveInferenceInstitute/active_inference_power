@@ -72,16 +72,24 @@ CI uses `astral-sh/setup-uv` at
 `1db35dd8eee11c5894872e0b383ae6c406cf738d`, selecting uv `0.13.6`;
 it does not use an organization composite setup action.
 
-## Optional v6.0.0 type check: one documented finding
+## Type checking action-conditioned specifications
 
-GNN v6.0.0 adds `python -m gnn.importers check --typecheck`. The arm does not
-run it, because it reports one finding that is a checker limitation rather than
-a specification error:
-`models/reference_action_loop.gnn.md` declares an action-conditioned likelihood
-`A[6,2,8]` (`A[action, observation, state]`) and transition `B[6,8,8]`
-(`B[action, next_state, state]`). The type checker reads the second axis of
-`A` as the state axis and reports `A[6,2] column count (2) != s[8]`. The
-runtime binding in `scripts/validate_gnn_specs.py` checks the declared axes
-against `make_reference_action_scenario`, so the shapes are correct as
-declared. The limitation is reported upstream; enable `--typecheck` here once
-the checker accepts a leading action axis.
+The pinned v6.0.0 checker reports four dimension diagnostics for
+`models/reference_action_loop.gnn.md`. The model declares an action-conditioned
+likelihood `A[6,2,8]` in action, observation, state order, and a transition
+`B[6,8,8]` in action, next-state, previous-state order. The v6.0.0 checker
+interprets those leading action axes as observation or state axes. The local
+`./run.sh gnn` arm validates syntax and checks the declared axes against the
+runtime tensors built by `make_reference_action_scenario`.
+
+The December 10, 2026 Linux x86_64 check with CPython 3.14.10 ran
+`python -m gnn.importers check --typecheck` on both shipped specifications.
+Both passed on the source revision containing the axis fix
+(`c50a59d02b6aa43ba0919d0862d89ed5ad47c0ae`) and on upstream main at
+`542d853e07a22bfbd6dd168a12eb8d87b7eacea0`.
+[Upstream GNN #515](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/515)
+
+The type-check gate can be enabled once the pin advances to a published
+release containing the fix. Run the pinned-release check on both
+specifications and keep the runtime tensor and parser digest checks in the
+same local gate. [Tracking issue #43](https://github.com/ActiveInferenceInstitute/active_inference_power/issues/43)
