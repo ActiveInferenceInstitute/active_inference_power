@@ -37,7 +37,7 @@ o[2,1,type=int]        # observation: o[0] = low, o[1] = high
 u[6,1,type=int]        # action index: target0_cheap, target0_precise, target1_cheap,
                        # target1_precise, switch_context, stop
 A[6,2,8,type=float]    # action-conditioned likelihood A[action, observation, state]
-B[6,8,8,type=float]    # action-conditioned transition B[action, next_state, state]
+B[6,8,8,type=float]    # action-conditioned transition B[action, next_state, previous_state]
 C[2,type=float]        # flat preferences over observations
 D[8,type=float]        # uniform prior over the 8 states
 
@@ -173,7 +173,7 @@ D=Prior
 ## ModelParameters
 
 a_tensor_order: action_observation_state
-b_tensor_order: action_next_state_state
+b_tensor_order: action_next_state_previous_state
 num_hidden_states: 8
 num_obs: 2
 num_actions: 6
