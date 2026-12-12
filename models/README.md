@@ -28,9 +28,9 @@ declared matrix is checked against the real runtime arrays. Validate with:
 ./.venv/bin/python scripts/validate_gnn_specs.py
 ```
 
-The pin itself is read by upstream `gnn.importers` — the estate's one reader —
-which the `gnn` arm runs as `python -m gnn.importers check --repo .` against the
-pinned revision. `src/active_inference_power/gnn_specs.py` owns the project
+The [GNN gate](../.github/GNN.md) uses the pinned `gnn.importers` to verify
+the pin and workflow pointer, parse each specification and type-check the
+declared tensors. `src/active_inference_power/gnn_specs.py` owns the project
 specification parser, the runtime binding, and the pinned-upstream digest
 comparison; it does not validate a pin shape.
 `tests/test_gnn_specs.py` additionally runs the pinned upstream parser (pinned

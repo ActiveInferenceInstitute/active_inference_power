@@ -35,7 +35,7 @@ the complete source-gate composition.
 | `./run.sh test-fast` | Existing `not slow` selector; the full-lane marker also covers consumers of the real generated-bundle fixture; no release coverage claim |
 | `./run.sh test-full` | Existing quality-report producer: full pytest with configured 95% line/branch coverage gates, writing coverage and quality evidence under `output/` |
 | `./run.sh docs` | Local Markdown-link audit and checked generated gate documentation; checks do not rewrite evidence |
-| `./run.sh gnn` | The shared `gnn.importers` reader over the pin, this repository's GNN pointer and every specification, then specification/runtime binding and GNN specification tests against the pinned upstream parser; missing upstream prerequisites fail rather than silently skip conformance |
+| `./run.sh gnn` | The shared `gnn.importers` reader over the pin, this repository's GNN pointer and every specification, including syntax and tensor type checks, then specification/runtime binding and GNN specification tests against the pinned upstream parser; missing upstream prerequisites fail rather than silently skip conformance |
 | `./run.sh package` | Package build and clean wheel-install/import checks |
 | `./run.sh all` | Aggregate: lint, types, test-full, docs, gnn, package, in that order |
 
@@ -70,15 +70,18 @@ execution-source allowlist and does not change GNN ownership or pins.
 
 The authoritative pin is [`models/gnn-pin.json`](../models/gnn-pin.json), using
 schema `gnn-importer-pin/v1`. It identifies
-`ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v6.0.0`,
-version `6.0.0`, and exact commit
-`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. The parser entry point is
+`ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v2026.12.12`,
+version `2026.12.12`, and exact commit
+`2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`. The parser entry point is
 `gnn.parsers.markdown_parser:MarkdownGNNParser`; the pin also retains its
 recording dates. Do not replace this identity with the current upstream branch.
 
-The pin, this repository's `.github/GNN.md` pointer, and the specifications'
-syntax are read by `gnn.importers` — the estate's one reader — which the arm
-runs as `python -m gnn.importers check --repo .` against the pinned revision.
+The shared `gnn.importers` reader checks the pin and requires this repository's
+`.github/GNN.md` pointer to name the pinned revision, workflow and job.
+It runs both syntax and type checks on each specification. Inspect
+`specs.typecheck.checked` and `specs.typecheck.failed` in the JSON printed by
+`./run.sh gnn`. A syntactically valid tensor can still fail the type check.
+The arm then checks runtime values and agreement with the pinned parser.
 This repository carries no pin reader of its own: until `v5.1.0` shipped that
 module the pin was `v5.0.3` at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`, which
 predates it, and an interim local reader stood in. The local reader was deleted
