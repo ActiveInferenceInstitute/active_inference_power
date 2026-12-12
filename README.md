@@ -191,8 +191,8 @@ Numeric values stay owned by the runtime contracts; the specifications declare
 the structure and are checked against the real runtime model by
 [`scripts/validate_gnn_specs.py`](scripts/validate_gnn_specs.py). The custody
 pin [`models/gnn-pin.json`](models/gnn-pin.json) records the canonical upstream
-release (v6.0.0) and is read by upstream `gnn.importers`, which the `gnn` arm
-runs as `python -m gnn.importers check --repo .` against the pinned revision.
+release (`v2026.12.12`). The [GNN gate](.github/GNN.md) uses that revision's
+`gnn.importers` to verify the pin, workflow pointer, syntax and tensor types.
 `tests/test_gnn_specs.py` additionally requires digest equality with the pinned
 upstream parser when the sibling `Generalized_Notation_Notation` checkout is
 available. Model authoring starts

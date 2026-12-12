@@ -10,10 +10,9 @@ extracted from Git onto ``PYTHONPATH``, so the bytes under test are the pinned
 release's bytes, not the live working tree's. The checkout is treated as
 read-only (``git archive`` / ``git cat-file`` only).
 
-The pin is read by ``gnn.importers``, which the ``gnn`` gate arm runs as
-``python -m gnn.importers check --repo .``; nothing here re-implements that
-reader. These tests assert the pin's declared identity and drive the member
-evidence — runtime binding plus pinned-parser digest equality.
+The shared ``gnn.importers`` reader checks the pin, workflow pointer, syntax and
+types. Run the same wrapper on a temporary copy to prove it rejects a
+syntactically valid model with incompatible tensor dimensions.
 
 When the checkout or its ``.venv`` is unavailable the upstream tests skip with
 an explicit reason; setting ``ACTIVE_INFERENCE_POWER_GNN_ROOT`` selects a
@@ -24,7 +23,9 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -63,10 +64,10 @@ SHIPPED_SPECS = sorted((ROOT / SPEC_DIRNAME).glob("*.gnn.md"))
 
 #: The canonical workstream pin. Bumping it is a deliberate act: this test pins
 #: the pin, so a silent re-pin cannot pass unnoticed.
-CANONICAL_TAG = "v6.0.0"
-CANONICAL_COMMIT = "574a43ed25670d52e1e6c0a8418ab25cb2f47041"
-CANONICAL_VERSION = "6.0.0"
-CANONICAL_RECORDED = "2026-12-06"
+CANONICAL_TAG = "v2026.12.12"
+CANONICAL_COMMIT = "2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5"
+CANONICAL_VERSION = "2026.12.12"
+CANONICAL_RECORDED = "2026-12-12"
 
 #: Normative required sections of the GNN v1 compliance contract
 #: (``gnn.schemas.section_contract.REQUIRED_SECTIONS``); the pinned upstream
@@ -147,8 +148,45 @@ def upstream_run(tmp_path_factory: pytest.TempPathFactory) -> UpstreamRun:
     )
 
 
+def test_importer_rejects_incompatible_likelihood(
+    upstream_run: UpstreamRun, tmp_path: Path
+) -> None:
+    """Only type checking should fail when the declared outcome count changes."""
+    checkout = resolve_gnn_root(ROOT)
+    script = tmp_path / "scripts" / "gnn_importer_check.py"
+    script.parent.mkdir()
+    shutil.copyfile(ROOT / "scripts" / script.name, script)
+    pointer = tmp_path / ".github" / "GNN.md"
+    pointer.parent.mkdir()
+    shutil.copyfile(ROOT / ".github" / pointer.name, pointer)
+    models = tmp_path / SPEC_DIRNAME
+    models.mkdir()
+    for path in [PIN_PATH, *SHIPPED_SPECS]:
+        shutil.copyfile(path, models / path.name)
+    model = models / "reference_action_loop.gnn.md"
+    original = model.read_text(encoding="utf-8")
+    model.write_text(original.replace("A[6,2,8,", "A[6,3,8,"), encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        env={**os.environ, ENV_UPSTREAM_ROOT: str(checkout), "PYTHONPATH": str(ROOT / "src")},
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["pin"]["commit"] == upstream_run.revision.commit
+    assert report["pointer"]["ok"]
+    assert report["specs"]["invalid"] == []
+    checks = report["specs"]["typecheck"]
+    assert checks["checked"] == len(SHIPPED_SPECS)
+    assert [item["file"] for item in checks["failed"]] == ["models/reference_action_loop.gnn.md"]
+    assert {item["code"] for item in report["findings"]} == {"spec-typecheck-failed"}
+
+
 def test_pin_file_names_the_canonical_release() -> None:
-    """The shipped pin is the canonical workstream pin (v6.0.0)."""
+    """The shipped pin is the canonical workstream pin."""
     data = json.loads(PIN_PATH.read_text(encoding="utf-8"))
     assert data["tag"] == CANONICAL_TAG
     assert data["commit"] == CANONICAL_COMMIT

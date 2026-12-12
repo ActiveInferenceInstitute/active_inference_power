@@ -11,7 +11,7 @@ declared state space, connections, ontology annotations, and any declared
 ``models/gnn-pin.json`` records the pinned Generalized_Notation_Notation
 release the specifications are checked against. The pin is *read* by
 ``gnn.importers``, the estate's single reader: the ``gnn`` gate arm runs
-``python -m gnn.importers check --repo .`` against the pinned revision, and this
+the pinned reader with pointer and tensor type checks enabled, and this
 module no longer validates a pin shape of its own. :func:`pinned_revision`
 selects only the revision and parser entry point the conformance checks must
 materialize.
@@ -128,7 +128,7 @@ def pinned_revision(project_root: Path) -> PinnedRevision:
     This is a selection read, not a pin reader: it takes the three fields the
     conformance checks need and refuses a pin that omits them. Everything the
     pin is *validated* for lives in ``gnn.importers``, which the ``gnn`` arm
-    runs as ``python -m gnn.importers check --repo .``.
+    runs with pointer and tensor type checks enabled.
 
     Raises:
         UpstreamInputError: the pin is unreadable or omits a needed field.
