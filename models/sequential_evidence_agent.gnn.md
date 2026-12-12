@@ -33,7 +33,7 @@ s[2,1,type=float]     # hidden truth: s[0] = H0 (null), s[1] = H1 (signal)
 o[2,1,type=int]       # observation: o[0] = low, o[1] = high
 u[1,type=int]         # single dummy action; truth is static
 A[2,2,type=float]     # likelihood P(o | s); rows = observations, columns = states
-B[2,2,1,type=float]   # identity transition B[next_state, state, action]
+B[2,2,1,type=float]   # identity transition B[next_state, previous_state, action]
 C[2,type=float]       # flat preferences over observations (inference, not control)
 D[2,type=float]       # prior over {H0, H1}
 q_s[2,1,type=float]   # posterior belief in {H0, H1} after each observation
@@ -87,7 +87,7 @@ q_s=PosteriorBelief
 
 ## ModelParameters
 
-b_tensor_order: next_state_state_action
+b_tensor_order: next_state_previous_state_action
 num_hidden_states: 2
 num_obs: 2
 num_actions: 1

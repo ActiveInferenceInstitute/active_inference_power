@@ -239,6 +239,7 @@ def test_sequential_agent_spec_declares_the_runtime_matrices() -> None:
     runtime = runtime_matrices("sequential_evidence_agent")
     assert tuple(runtime) == ("A", "B", "C", "D")
     assert runtime["A"].shape == (2, 2) and runtime["B"].shape == (2, 2, 1)
+    assert spec.model_parameters["b_tensor_order"] == "next_state_previous_state_action"
     assert runtime["C"].shape == (2,) and runtime["D"].shape == (2,)
     assert np.array_equal(runtime["B"][:, :, 0], np.eye(2))
     assert spec.variables["A"].value is not None
@@ -261,6 +262,10 @@ def test_reference_action_loop_spec_declares_the_runtime_shapes() -> None:
     runtime = runtime_matrices("reference_action_loop")
     assert runtime["A"].shape == (6, 2, 8)
     assert runtime["B"].shape == (6, 8, 8)
+    assert spec.model_parameters["b_tensor_order"] == "action_next_state_previous_state"
+    # Equal state-axis lengths hide a swap, but these transitions are asymmetric.
+    assert np.array_equal(runtime["B"].sum(axis=1), np.ones((6, 8)))
+    assert not np.allclose(runtime["B"].sum(axis=2), 1)
     assert runtime["C"].shape == (2,) and runtime["D"].shape == (8,)
     assert np.allclose(runtime["D"], np.full(8, 0.125))
     assert binding_issues(spec, runtime) == []
