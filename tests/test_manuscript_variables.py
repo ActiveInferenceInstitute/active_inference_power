@@ -127,7 +127,7 @@ def test_every_manuscript_figure_pairs_a_caption_with_authored_alternative_text(
         assert image.group("alt") == expected_alt
 
 
-def _prose_for_literal_audit(*, include_preamble: bool) -> str:
+def test_manuscript_has_no_known_stale_quantitative_literals() -> None:
     """Verify the release provenance in its own chapter before scanning the rest."""
     manuscript = PROJECT_ROOT / "docs" / "manuscript"
     scope = manuscript / "07_scope_and_related_work.md"
@@ -142,23 +142,18 @@ def _prose_for_literal_audit(*, include_preamble: bool) -> str:
     # Only this complete, owner-confirmed statement (M6) may mention the old pin.
     note = (
         "The frozen manuscript\n"
-        "metadata records `inferactively-pymdp==1.0.3` as the dependency at the v1.0.0\n"
+        "metadata records `inferactively-pymdp==1.0.3` as the dependency at the `v1.0.0`\n"
         "release, while the current package pin is `1.0.5`."
     )
     chapter = scope.read_text(encoding="utf-8")
     assert chapter.count(note) == 1
-    others = (
+    source = "\n".join(
         path.read_text(encoding="utf-8")
         for path in manuscript.glob("*.md")
-        if path != scope
-        and path.name not in _EXCLUDED
-        and (include_preamble or path.name != "preamble.md")
+        if path.name not in _EXCLUDED
     )
-    return "\n".join([chapter.replace(note, "", 1), *others])
-
-
-def test_manuscript_has_no_known_stale_quantitative_literals():
-    source = _prose_for_literal_audit(include_preamble=True)
+    assert source.count(note) == 1
+    source = source.replace(note, "", 1)
     stale = (
         "±3 MC SE",
         "90\\% gate",
@@ -172,7 +167,12 @@ def test_manuscript_has_no_known_stale_quantitative_literals():
 
 def test_manuscript_numeric_literals_are_only_declared_allowlist_contexts():
     """Reject quantitative prose digits that bypass generated variables."""
-    source = _prose_for_literal_audit(include_preamble=False)
+    source_parts = []
+    for path in (PROJECT_ROOT / "docs" / "manuscript").glob("*.md"):
+        if path.name in _EXCLUDED or path.name == "preamble.md":
+            continue
+        source_parts.append(path.read_text(encoding="utf-8"))
+    source = "\n".join(source_parts)
     # Equations and citation/reference syntax are mathematical or scholarly
     # notation, not prose estimands. Figure widths are rendering metadata.
     source = re.sub(r"\\\[.*?\\\]", "", source, flags=re.DOTALL)
