@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Run the shared GNN importer reader against the pinned upstream revision.
 
-``python -m gnn.importers check --repo .`` is the estate's single reader for an
-importer's pin, its ``.github/GNN.md`` pointer and its ``*.gnn.md``
-specifications. This repository calls it instead of carrying a reader of its
-own: the command runs under the interpreter the ``gnn`` arm already provisions
+The shared importer verifies the pin, the workflow pointer and both syntax
+and types for every specification. Its JSON report goes to stdout, including
+the count of type checks and any failed tensors.
+The command runs under the interpreter the ``gnn`` arm already provisions
 (the pinned checkout's ``.venv``), with the pinned commit's ``src/gnn``
 extracted from Git onto ``PYTHONPATH``, so both the reader and the parser it
 validates with are the pinned release's bytes rather than the checkout's live
@@ -54,8 +54,15 @@ def main() -> int:
             "check",
             "--repo",
             str(ROOT),
+            "--typecheck",
+            "--require-pointer",
+            "--workflow",
+            "ci.yml",
+            "--job",
+            "gnn-conformance",
+            "--json",
         )
-        print(f"$ PYTHONPATH={src} {' '.join(command)}", flush=True)
+        print(f"$ PYTHONPATH={src} {' '.join(command)}", file=sys.stderr, flush=True)
         return subprocess.run(
             command,
             cwd=ROOT,
