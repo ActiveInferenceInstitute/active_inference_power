@@ -426,7 +426,7 @@ def test_final_formalism_panel_has_top_clearance_on_its_dedicated_page() -> None
         "\\clearpage\n\n"
         "\\vspace*{ {{FIGURE_FORMALISM_FINAL_TOP_CLEARANCE}} }\n\n"
         "![{{FIGURE_FORMALISM_CODE_MAP_FINAL_CAPTION}}]"
-        "(../output/figures/formalism_code_map_final.png)"
+        "(../../output/figures/formalism_code_map_final.png)"
         '{#fig:formalism-code-map-final alt="{{FIGURE_FORMALISM_CODE_MAP_FINAL_ALT}}" '
         "width=100% height={{FIGURE_FORMALISM_MAP_HEIGHT}}}"
         "\n\n\\clearpage"
@@ -440,7 +440,7 @@ def test_benchmark_stress_float_is_flushed_before_the_concluding_sections() -> N
     )
     assert (
         "![{{FIGURE_BENCHMARK_STRESS_CAPTION}}]"
-        "(../output/figures/benchmark_stress.png)"
+        "(../../output/figures/benchmark_stress.png)"
         "{#fig:benchmark-stress alt=\"{{FIGURE_BENCHMARK_STRESS_ALT}}\" width=90%}"
         "\n\n\\clearpage\n\n"
         "## Evidence-class synthesis"
