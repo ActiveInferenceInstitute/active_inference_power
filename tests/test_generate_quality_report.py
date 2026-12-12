@@ -106,7 +106,8 @@ def test_quality_input_witness_is_path_bound_and_tracks_test_harness_changes(
     example_path.write_text("VALUE = 1\n", encoding="utf-8")
     documentation_path = tmp_path / "docs" / "contract.md"
     documentation_path.write_text("first\n", encoding="utf-8")
-    manuscript_path = tmp_path / "manuscript" / "section.md"
+    manuscript_path = tmp_path / "docs" / "manuscript" / "section.md"
+    manuscript_path.parent.mkdir(exist_ok=True)
     manuscript_path.write_text("first\n", encoding="utf-8")
     data_path = tmp_path / "data" / "fixture.csv"
     data_path.write_text("x\n1\n", encoding="utf-8")

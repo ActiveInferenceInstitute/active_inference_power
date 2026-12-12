@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 import pytest
 import yaml
@@ -126,12 +127,33 @@ def test_every_manuscript_figure_pairs_a_caption_with_authored_alternative_text(
         assert image.group("alt") == expected_alt
 
 
-def test_manuscript_has_no_known_stale_quantitative_literals():
+def test_manuscript_has_no_known_stale_quantitative_literals() -> None:
+    """Verify the release provenance in its own chapter before scanning the rest."""
+    manuscript = PROJECT_ROOT / "docs" / "manuscript"
+    scope = manuscript / "07_scope_and_related_work.md"
+    config = _load_config(PROJECT_ROOT)
+    assert config["paper"]["version"] == "1.0.0"
+    assert config["experiment"]["pymdp_version"] == "1.0.3"
+    project = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    dependencies = project["project"]["dependencies"]
+    assert [d for d in dependencies if d.startswith("inferactively-pymdp")] == [
+        "inferactively-pymdp==1.0.5"
+    ]
+    # Only this complete, owner-confirmed statement (M6) may mention the old pin.
+    note = (
+        "The frozen manuscript\n"
+        "metadata records `inferactively-pymdp==1.0.3` as the dependency at the `v1.0.0`\n"
+        "release, while the current package pin is `1.0.5`."
+    )
+    chapter = scope.read_text(encoding="utf-8")
+    assert chapter.count(note) == 1
     source = "\n".join(
         path.read_text(encoding="utf-8")
-        for path in (PROJECT_ROOT / "docs" / "manuscript").glob("*.md")
+        for path in manuscript.glob("*.md")
         if path.name not in _EXCLUDED
     )
+    assert source.count(note) == 1
+    source = source.replace(note, "", 1)
     stale = (
         "±3 MC SE",
         "90\\% gate",
