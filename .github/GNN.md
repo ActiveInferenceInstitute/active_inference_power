@@ -4,8 +4,8 @@
 `gnn-conformance`. Its source of truth is
 [`models/gnn-pin.json`](../models/gnn-pin.json), schema
 `gnn-importer-pin/v1`, pinning
-`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v6.0.0`,
-version `6.0.0`, commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`,
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v2026.12.12`,
+version `2026.12.12`, commit `2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`,
 with parser entry point `gnn.parsers.markdown_parser:MarkdownGNNParser`.
 
 Hosted GitHub Actions is currently unavailable for the organization, so the job
@@ -20,11 +20,15 @@ arm.
 
 ## Adopted: one reader, run from the pinned revision
 
-The arm's first step is `python -m gnn.importers check --repo .` — the estate's
-single reader for an importer's pin, its `.github/GNN.md` pointer and its
-`*.gnn.md` specifications. It discovers every specification in the checkout
-(build and cache directories excluded) and validates each with the parser
-installed in the pinned revision.
+The arm checks the custody pin and requires this pointer to name the revision,
+workflow and job. The same reader parses and type-checks every discovered
+`*.gnn.md` file outside build and cache directories. Its JSON report includes
+the file list, syntax failures and a separate count and list of type failures.
+
+```bash
+python -m gnn.importers check --repo . --typecheck --require-pointer \
+  --workflow ci.yml --job gnn-conformance --json
+```
 
 [`scripts/gnn_importer_check.py`](../scripts/gnn_importer_check.py) runs that
 command under the checkout's interpreter with the pinned commit's `src/gnn`
@@ -74,22 +78,16 @@ it does not use an organization composite setup action.
 
 ## Type checking action-conditioned specifications
 
-The pinned v6.0.0 checker reports four dimension diagnostics for
-`models/reference_action_loop.gnn.md`. The model declares an action-conditioned
-likelihood `A[6,2,8]` in action, observation, state order, and a transition
-`B[6,8,8]` in action, next-state, previous-state order. The v6.0.0 checker
-interprets those leading action axes as observation or state axes. The local
-`./run.sh gnn` arm validates syntax and checks the declared axes against the
-runtime tensors built by `make_reference_action_scenario`.
+The [v2026.12.12 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v2026.12.12)
+includes the [action-axis fix](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/515).
+The previous pin, `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`,
+treated the leading action axes as observation or state axes.
+The reference loop declares `A[6,2,8]` in action, observation, state order
+and `B[6,8,8]` in action, next-state, previous-state order.
 
-The December 10, 2026 Linux x86_64 check with CPython 3.14.10 ran
-`python -m gnn.importers check --typecheck` on both shipped specifications.
-Both passed on the source revision containing the axis fix
-(`c50a59d02b6aa43ba0919d0862d89ed5ad47c0ae`) and on upstream main at
-`542d853e07a22bfbd6dd168a12eb8d87b7eacea0`.
-[Upstream GNN #515](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/515)
-
-The type-check gate can be enabled once the pin advances to a published
-release containing the fix. Run the pinned-release check on both
-specifications and keep the runtime tensor and parser digest checks in the
-same local gate. [Tracking issue #43](https://github.com/ActiveInferenceInstitute/active_inference_power/issues/43)
+On the release pinned above, both shipped models passed syntax and type
+checks locally. The regression test changes the likelihood declaration to
+`A[6,3,8]` in a temporary copy while keeping two observations and two
+preferences. Syntax still passes. The type checker rejects only the
+reference loop. The separate runtime and digest checks continue to use
+the original specifications. [Power #43](https://github.com/ActiveInferenceInstitute/active_inference_power/issues/43)
