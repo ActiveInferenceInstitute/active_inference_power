@@ -72,3 +72,11 @@
 Use `./run.sh docs` after changing navigation or local Markdown destinations.
 It checks documentation links and generated gate documentation; changing
 measurements belong in the generated evidence, never copied into this hub.
+
+## Which probability does a power estimate describe?
+
+Specify the simulated data-generating process, decision rule and sample size from the
+[power methodology](manuscript/02_methodology.md). Match those choices to the
+[certificate audit](manuscript/08_supplemental_certificate_audit.md) before comparing
+power estimates. A change in the rejection rule changes the operating characteristic
+being estimated.
