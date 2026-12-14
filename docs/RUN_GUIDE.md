@@ -54,8 +54,11 @@ without removing those tests or changing the unfiltered full quality gate.
 
 The full-test arm delegates to
 [`scripts/generate_quality_report.py`](../scripts/generate_quality_report.py)
-and writes `output/quality.json` with its coverage evidence. Unlike the docs
-check, it is not a read-only audit. The quality receipt alone does not render,
+and writes `output/coverage.json` and `output/quality.json`. The first
+records raw line and branch counts. The second applies the
+[independent thresholds](validation/testing_philosophy.md#reading-the-coverage-report).
+A passing combined percentage in the pytest summary can still leave one
+measure below threshold. The quality receipt alone does not render,
 finalize, or publish a bundle.
 
 Its path-bound `quality_input_sha256` includes the required `models/`
