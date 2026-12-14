@@ -73,7 +73,7 @@ absent pinned commit is not a successful conformance result. The workflow
 provisions its own CI checkout separately.
 
 CI uses `astral-sh/setup-uv` at
-`1db35dd8eee11c5894872e0b383ae6c406cf738d`, selecting uv `0.13.6`;
+`36300bab3f61b84e19f32b6bd26b7897f3c7e951`, selecting uv `0.13.6`;
 it does not use an organization composite setup action.
 
 ## Type checking action-conditioned specifications
