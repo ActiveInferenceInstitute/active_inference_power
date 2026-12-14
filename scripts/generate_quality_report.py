@@ -199,6 +199,27 @@ def _collect_count(python: str) -> int:
     return int(match.group(1))
 
 
+def _coverage_percentages(totals: Mapping[str, object]) -> tuple[float, float]:
+    """Measure each gate separately. Branch mode folds both into percent_covered."""
+
+    def percent(numerator: str, denominator: str) -> float:
+        covered = totals.get(numerator)
+        total = totals.get(denominator)
+        if (
+            type(covered) is not int
+            or type(total) is not int
+            or total <= 0
+            or not 0 <= covered <= total
+        ):
+            raise ValueError(f"invalid coverage counts for {numerator}/{denominator}")
+        return (100 * covered) / total
+
+    return (
+        percent("covered_lines", "num_statements"),
+        percent("covered_branches", "num_branches"),
+    )
+
+
 def _passes_quality_gate(
     *,
     test_count: int,
@@ -256,11 +277,7 @@ def main(output_root: Path | None = None, *, python: str | None = None) -> int:
     if quality_input_sha256(ROOT) != quality_inputs_before:
         raise RuntimeError("quality-gate inputs changed while pytest was running")
     coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
-    total = coverage["totals"]
-    line_coverage_pct = float(total["percent_covered"])
-    branch_coverage_pct = float(
-        100.0 * total["covered_branches"] / max(total["num_branches"], 1)
-    )
+    line_coverage_pct, branch_coverage_pct = _coverage_percentages(coverage["totals"])
     report = {
         "schema_version": "2.0",
         "test_count": count,
