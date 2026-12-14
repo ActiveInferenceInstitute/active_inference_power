@@ -97,6 +97,8 @@ Validate source changes with:
 
 See the [gate run guide](docs/RUN_GUIDE.md) for separately runnable arms,
 their shared CI commands, and generated before/after timing evidence.
+For an action bump, [preview the setup-uv references](docs/RUN_GUIDE.md#reviewing-an-action-update)
+offline and check the upstream tag before applying the documentation patch.
 
 At the selected output root, analysis writes `results.json`, `certificates.json`,
 the configured publication PNGs plus `figures/figure_registry.json`,
