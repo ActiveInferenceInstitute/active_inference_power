@@ -135,12 +135,52 @@ The static checks share that same Python 3.14 setup and locked environment;
 there is no extra static-job installation. Other matrix runtimes and the
 pinned upstream parser keep their separately required environments.
 
-The workflow uses `astral-sh/setup-uv` pinned at
-`36300bab3f61b84e19f32b6bd26b7897f3c7e951` with uv `0.13.6`.
-It does **not** use an organization composite setup action. Project dependency
-preparation uses the locked development environment; upstream parser setup is
-a distinct CI prerequisite, not an extra synchronization hidden inside every
-leaf arm.
+<!-- power:setup-uv:start -->
+The workflow pins `astral-sh/setup-uv` to
+`36300bab3f61b84e19f32b6bd26b7897f3c7e951`.
+<!-- power:setup-uv:end -->
+
+The action installs uv `0.13.6`. CI calls the action directly. The project uses
+the locked development environment. CI provisions the upstream parser separately.
+
+### Reviewing an action update
+
+After a proposed change to `.github/workflows/ci.yml`, run the read-only
+preview in the prepared environment from the project root.
+
+```bash
+.venv/bin/python scripts/preview_setup_uv.py
+```
+
+Exit 0 means both guides agree. Exit 1 prints a unified patch on stdout for
+the stale references in this guide and [the GNN pointer](../.github/GNN.md).
+Exit 2 means stop and inspect stderr. Check that each CI job has one full
+action commit and the two agree. Keep one visible sentence between the
+`power:setup-uv:start` and `power:setup-uv:end` comments in each guide.
+Keep historical examples outside those markers. A malformed block in either
+guide prevents the whole preview. The preview runs offline and never writes
+files. The uv executable version and `models/gnn-pin.json` have their own
+review paths.
+
+Before accepting any change, find the intended release independently on the
+[upstream release page](https://github.com/astral-sh/setup-uv/releases).
+Set `tag` to that exact release tag, then query the upstream repository.
+
+```bash
+git ls-remote --exit-code https://github.com/astral-sh/setup-uv.git \
+  "refs/tags/$tag" "refs/tags/$tag^{}"
+```
+
+Use the peeled `^{}` commit for an annotated tag or the direct commit for a
+lightweight tag. Stop if the tag is missing or the full commit differs from
+either workflow step or the proposed replacement. This separate online check
+establishes the tag mapping. Review the release changes before adoption.
+
+To apply a reviewed proposal manually, redirect the preview into a new patch
+file, confirm exit 1 and inspect the saved diff. Run `git apply --check` and
+then `git apply` with that file. Inspect `git diff`, rerun the preview for
+exit 0 and run `./run.sh fast`. The patch changes only the quoted action
+commit inside each stale block.
 
 ## Measured evidence and freshness
 
