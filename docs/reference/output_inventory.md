@@ -14,6 +14,10 @@ renderer; it consumes strict variables and the generated figure registry
 before binding any output. It neither copies the renderer nor creates its
 project link. See [the rendering pipeline](../publication/rendering_pipeline.md).
 
+The [setup-uv preview](../RUN_GUIDE.md#reviewing-an-action-update) reads
+the workflow and both guides. Its optional patch goes to stdout for maintainer
+review. It creates no bundle artifact.
+
 Gate-only host measurements are generated separately as
 [`_generated/gate-runtimes.md`](../_generated/gate-runtimes.md) and its JSON
 receipt by `scripts/measure_gates.py`; they never supply manuscript variables

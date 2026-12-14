@@ -6,6 +6,9 @@ Scripts are thin command-line orchestrators:
   interface. It owns leaf commands and aggregate composition for local and CI
   source checks; use the [run guide](../docs/RUN_GUIDE.md), rather than copying
   its command table into another script or workflow;
+- `preview_setup_uv.py` compares the workflow against both guides offline.
+  It prints a unified diff for [manual review](../docs/RUN_GUIDE.md#reviewing-an-action-update)
+  and leaves the checkout unchanged.
 - `gnn_importer_check.py` runs the [shared GNN reader](../.github/GNN.md)
   under the reference checkout's interpreter with the pinned commit's
   `src/gnn` extracted from Git. The JSON report covers the pin, workflow

@@ -72,9 +72,14 @@ install into, or modify that reference checkout, and a missing checkout or an
 absent pinned commit is not a successful conformance result. The workflow
 provisions its own CI checkout separately.
 
-CI uses `astral-sh/setup-uv` at
-`36300bab3f61b84e19f32b6bd26b7897f3c7e951`, selecting uv `0.13.6`;
-it does not use an organization composite setup action.
+<!-- power:setup-uv:start -->
+The workflow pins `astral-sh/setup-uv` to
+`36300bab3f61b84e19f32b6bd26b7897f3c7e951`.
+<!-- power:setup-uv:end -->
+
+The action installs uv `0.13.6`. CI calls the action directly.
+See [reviewing an action update](../docs/RUN_GUIDE.md#reviewing-an-action-update)
+for the independent tag check.
 
 ## Type checking action-conditioned specifications
 
