@@ -136,7 +136,7 @@ there is no extra static-job installation. Other matrix runtimes and the
 pinned upstream parser keep their separately required environments.
 
 The workflow uses `astral-sh/setup-uv` pinned at
-`1db35dd8eee11c5894872e0b383ae6c406cf738d` with uv `0.13.6`.
+`36300bab3f61b84e19f32b6bd26b7897f3c7e951` with uv `0.13.6`.
 It does **not** use an organization composite setup action. Project dependency
 preparation uses the locked development environment; upstream parser setup is
 a distinct CI prerequisite, not an extra synchronization hidden inside every
