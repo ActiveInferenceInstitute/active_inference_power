@@ -31,6 +31,7 @@ or scientific results.
 | `<bundle-root>/formalism_registry.json` | `scripts/generate_results.py` | executable formalism-to-code traceability and claim audit; must exactly match `results.formalism` |
 | `data/claim_ledger.yaml` | source contract validated by result and hydration scripts | machine-checked claim/evidence/non-claim inventory; hashed in the manifest |
 | `<bundle-root>/demo/payload.json` | `scripts/generate_results.py` | deterministic Streamlit demo payload with configuration/trace/visible-trace/payload SHA-256 witnesses |
+| `<bundle-root>/coverage.json` | pytest-cov via `scripts/generate_quality_report.py` | raw counts for the [independent coverage measurements](../validation/testing_philosophy.md#reading-the-coverage-report) |
 | `<bundle-root>/quality.json` | `scripts/generate_quality_report.py` | reproducibility manuscript and strict `quality_pass` release gate, bound to the current test harness by `quality_input_sha256` |
 | `<bundle-root>/manifest.json` | `scripts/generate_results.py` | artifact audit plus source/execution witnesses |
 | `docs/manuscript/assets/active_inference_power_cover.png` | curated publication source asset | rendered PDF title page |

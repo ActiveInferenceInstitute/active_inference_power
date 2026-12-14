@@ -71,7 +71,8 @@ Scripts are thin command-line orchestrators:
   its configuration and trace hashes without importing Streamlit or a browser;
 - `generate_quality_report.py` runs the real test/coverage gate and accepts
   `--output-root` so `coverage.json` and `quality.json` stay beside the result
-  bundle. It records a path-bound test-harness witness and first revokes any
+  bundle. It computes [line and branch percentages](../docs/validation/testing_philosophy.md#reading-the-coverage-report)
+  independently, records a path-bound test-harness witness and first revokes any
   existing completion before replacing quality evidence;
 - `audit_fast_bundle.py` is the read-only non-release companion for a
   fast-profile bundle after its passing quality receipt and strict hydration.

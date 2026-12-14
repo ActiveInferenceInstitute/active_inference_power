@@ -73,11 +73,13 @@ post-render manifest together with its current passing review receipt can
 declare terminal publication completion, so a reader-facing token never races
 the fail-closed finalization step.
 
-The measured quality snapshot records {{QUALITY_TEST_COUNT}} real no-mock tests,
-{{QUALITY_BRANCH_COVERAGE}}\% branch coverage, and
-{{QUALITY_LINE_COVERAGE}}\% line coverage. The line gate is
-{{QUALITY_LINE_GATE}}\% and the branch gate is {{QUALITY_BRANCH_GATE}}\%; counts
-and percentages are generated, not asserted in prose by hand.
+The quality snapshot records {{QUALITY_TEST_COUNT}} collected tests.
+Line coverage measures the fraction of executable lines reached
+({{QUALITY_LINE_COVERAGE}}\%). Branch coverage measures the fraction of
+possible branch outcomes exercised ({{QUALITY_BRANCH_COVERAGE}}\%).
+Each measure must meet its own threshold of {{QUALITY_LINE_GATE}}\% for
+lines and {{QUALITY_BRANCH_GATE}}\% for branches. The gate compares the
+unrounded values before the manuscript rounds them for display.
 
 The generated result schema also records a null p-value calibration audit,
 Student-$t$ Monte-Carlo precision summaries, conservative Hoeffding planning

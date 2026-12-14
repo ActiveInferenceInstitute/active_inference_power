@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 
 import pytest
 
 from scripts.artifacts import artifact_record, sha256_file
 from scripts.generate_quality_report import (
+    _coverage_percentages,
     _invalidate_existing_manifest_before_quality,
     _passes_quality_gate,
     _record_quality_manifest,
@@ -50,6 +55,89 @@ def _write_quality_input_tree(project_root: Path) -> None:
         destination = project_root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes((source_root / relative).read_bytes())
+
+
+def test_real_producer_rejects_low_line_coverage_despite_combined_pass(
+    tmp_path: Path,
+) -> None:
+    """Run the producer on a measured module with one uncovered return line."""
+    _write_quality_input_tree(tmp_path)
+    project = Path(__file__).resolve().parents[1]
+    command = tmp_path / "scripts" / "generate_quality_report.py"
+    shutil.copyfile(project / "scripts" / command.name, command)
+    module = tmp_path / "src" / "active_inference_power"
+    module.mkdir()
+    (module / "__init__.py").touch()
+    (module / "tally.py").write_text(
+        "def count_bits(n):\n"
+        "    count = 0\n"
+        + "".join(f"    if n & {1 << i}:\n        count += 1\n" for i in range(6))
+        + "    return count\n\ndef untouched():\n    return -1\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "tests/test_tally.py").write_text(
+        "from active_inference_power.tally import count_bits\n\n"
+        "def test_all_patterns():\n"
+        "    for n in range(64):\n"
+        "        assert count_bits(n) == n.bit_count()\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\npythonpath = ["src"]\n', encoding="utf-8"
+    )
+    # The CLI uses the actual project schema and artifact helpers. Its child
+    # pytest measures only the temporary package, independently of this suite.
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("COV_CORE_", "COVERAGE_", "PYTEST_"))
+    }
+    env["PYTHONPATH"] = str(project)
+    result = subprocess.run(
+        [sys.executable, str(command)], cwd=tmp_path, env=env, capture_output=True
+    )
+    raw = json.loads((tmp_path / "output/coverage.json").read_bytes())["totals"]
+    report = json.loads((tmp_path / "output/quality.json").read_bytes())
+    assert (raw["covered_lines"], raw["num_statements"]) == (16, 17)
+    assert (raw["covered_branches"], raw["num_branches"]) == (12, 12)
+    assert raw["percent_covered"] == pytest.approx(100 * 28 / 29)
+    assert report["test_count"] == 1 and report["pytest_exit_code"] == 0
+    assert report["line_coverage_pct"] == pytest.approx(100 * 16 / 17)
+    assert report["branch_coverage_pct"] == 100.0
+    assert report["quality_pass"] is False and result.returncode == 1
+    validate_quality_input_provenance(report, project_root=tmp_path)
+
+
+@pytest.mark.parametrize("key", [
+    "covered_lines", "num_statements", "covered_branches", "num_branches"
+])
+@pytest.mark.parametrize("invalid", [None, True, 1.5, -1])
+def test_invalid_coverage_counts_are_rejected(key: str, invalid: object) -> None:
+    totals: dict[str, object] = {
+        "covered_lines": 19, "num_statements": 20,
+        "covered_branches": 38, "num_branches": 40,
+    }
+    assert _coverage_percentages(totals) == (95.0, 95.0)
+    if invalid is None:
+        del totals[key]
+    else:
+        totals[key] = invalid
+    with pytest.raises(ValueError, match="coverage counts"):
+        _coverage_percentages(totals)
+
+
+@pytest.mark.parametrize("covered,total", [(1, 0), (0, 0), (21, 20)])
+def test_impossible_or_undefined_coverage_is_rejected(covered: int, total: int) -> None:
+    with pytest.raises(ValueError, match="coverage counts"):
+        _coverage_percentages({
+            "covered_lines": covered, "num_statements": total,
+            "covered_branches": 19, "num_branches": 20,
+        })
+    with pytest.raises(ValueError, match="coverage counts"):
+        _coverage_percentages({
+            "covered_lines": 19, "num_statements": 20,
+            "covered_branches": covered, "num_branches": total,
+        })
 
 
 def test_quality_pass_requires_real_collection_and_both_coverage_gates() -> None:
