@@ -1,50 +1,50 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "62ad6354d86770c4bf244b01c25818baf5a0efc6",
   "host_repository": "ActiveInferenceInstitute/active_inference_power",
-  "host_baseline": "7cdaa700a84cb6f7b07479e72be9b7782be34686",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-reproduce-artifact",
     "aii-trace-research-claim"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/active_inference_power",
-    "revision": "291d701449020475e95c704a82a17a44b6e448ea",
-    "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/docs/guides/quickstart.md",
     "direct_skills": [
       "aii-reproduce-artifact",
       "aii-trace-research-claim"
     ],
     "prerequisite_skills": [],
+    "repository": "ActiveInferenceInstitute/active_inference_power",
+    "revision": "291d701449020475e95c704a82a17a44b6e448ea",
     "routes": [
       {
-        "route_id": "power-reference-fast",
+        "qualification": "pass",
         "revision": "291d701449020475e95c704a82a17a44b6e448ea",
-        "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/examples/01_reference_power.py",
+        "route_id": "power-reference-fast",
+        "run_ids": [
+          "power-reference-example"
+        ],
         "runtime": "local",
         "skills": [
           "aii-reproduce-artifact"
         ],
-        "qualification": "pass",
-        "run_ids": [
-          "power-reference-example"
-        ]
+        "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/examples/01_reference_power.py"
       },
       {
-        "route_id": "repo-1316699637",
+        "qualification": "reference",
         "revision": "291d701449020475e95c704a82a17a44b6e448ea",
-        "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/docs/guides/quickstart.md",
+        "route_id": "repo-1316699637",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-trace-research-claim",
           "aii-reproduce-artifact"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/docs/guides/quickstart.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/docs/guides/quickstart.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
