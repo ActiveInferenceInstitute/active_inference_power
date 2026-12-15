@@ -1,13 +1,15 @@
 {
-  "host_baseline": "62ad6354d86770c4bf244b01c25818baf5a0efc6",
+  "host_baseline": "bbeb7d973981c7cfdfa5274fb361ac8791368a6d",
   "host_repository": "ActiveInferenceInstitute/active_inference_power",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
+    "aii-plan-policy-power-replay",
     "aii-reproduce-artifact",
     "aii-trace-research-claim"
   ],
   "selection": {
     "direct_skills": [
+      "aii-plan-policy-power-replay",
       "aii-reproduce-artifact",
       "aii-trace-research-claim"
     ],
@@ -15,6 +17,17 @@
     "repository": "ActiveInferenceInstitute/active_inference_power",
     "revision": "291d701449020475e95c704a82a17a44b6e448ea",
     "routes": [
+      {
+        "qualification": "reference",
+        "revision": "291d701449020475e95c704a82a17a44b6e448ea",
+        "route_id": "plan-policy-power-replay-worked-procedure",
+        "run_ids": [],
+        "runtime": "local",
+        "skills": [
+          "aii-plan-policy-power-replay"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/examples/01_reference_power.py"
+      },
       {
         "qualification": "pass",
         "revision": "291d701449020475e95c704a82a17a44b6e448ea",
@@ -44,7 +57,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/active_inference_power/blob/291d701449020475e95c704a82a17a44b6e448ea/docs/guides/quickstart.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
