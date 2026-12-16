@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "repository": "ActiveInferenceInstitute/active_inference_power",
+  "tag": "v2026.12.16",
+  "mode": "snapshot",
+  "anchors": [
+    "pyproject.toml",
+    "CITATION.cff",
+    "scripts/release_artifact_contracts.py",
+    "scripts/finalize_release.py"
+  ],
+  "rationale": "The calendar label identifies the source alongside the manuscript, release-candidate campaign and versioned artifact contracts."
+}
