@@ -14,7 +14,7 @@ archive of ad428a729b0b8fd94350e6f7a97a6cc1529e15f8.
 Caches were not normalized. Package baseline failed with an empty offline
 cache; subsequent runs use independently provisioned locked dependencies.
 
-After working tree: `/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power`.
+After working tree: `.`.
 
 Offline setup probes and later verification are distinct from timed samples.
 Baseline supervisory source bindings changed and native Git index hashes
@@ -38,13 +38,13 @@ Host: `Darwin 27.0.0 arm64`; project Python `3.14.10`.
 ### `docs`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python scripts/audit_documentation_links.py
+./.venv/bin/python scripts/audit_documentation_links.py
 ```
 
 ### `gnn`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python scripts/validate_gnn_specs.py && /Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python -m pytest tests/test_gnn_specs.py -q
+./.venv/bin/python scripts/validate_gnn_specs.py && ./.venv/bin/python -m pytest tests/test_gnn_specs.py -q
 ```
 
 ```text
@@ -54,7 +54,7 @@ Host: `Darwin 27.0.0 arm64`; project Python `3.14.10`.
 ### `lint`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.pytest_cache/estate-after/.venv/bin/python -m compileall -q src scripts tests examples && /Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.pytest_cache/estate-after/.venv/bin/python -m ruff check --no-respect-gitignore src scripts tests examples
+./.pytest_cache/estate-after/.venv/bin/python -m compileall -q src scripts tests examples && ./.pytest_cache/estate-after/.venv/bin/python -m ruff check --no-respect-gitignore src scripts tests examples
 ```
 
 ```text
@@ -64,13 +64,13 @@ All checks passed!
 ### `package`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python /Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/scripts/gate.py package
+./.venv/bin/python ./scripts/gate.py package
 ```
 
 ### `test-fast`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python -m pytest tests/ -m 'not slow' -q
+./.venv/bin/python -m pytest tests/ -m 'not slow' -q
 ```
 
 ```text
@@ -82,7 +82,7 @@ E   ValueError: wheel build failed: Building source distribution...
 ### `test-full`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.pytest_cache/estate-after/.venv/bin/python -m pytest tests/ --cov=active_inference_power --cov-branch --cov-fail-under=95 -q
+./.pytest_cache/estate-after/.venv/bin/python -m pytest tests/ --cov=active_inference_power --cov-branch --cov-fail-under=95 -q
 ```
 
 ```text
@@ -93,7 +93,7 @@ TOTAL                                                         8162    172   3292
 ### `types`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/.venv/bin/python -m mypy src scripts tests examples --ignore-missing-imports
+./.venv/bin/python -m mypy src scripts tests examples --ignore-missing-imports
 ```
 
 ```text
@@ -106,7 +106,7 @@ Success: no issues found in 138 source files
 ### `docs`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh docs
+./run.sh docs
 ```
 
 ```text
@@ -116,7 +116,7 @@ gate: docs passed in 0.11s
 ### `gnn`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh gnn
+./run.sh gnn
 ```
 
 ```text
@@ -128,7 +128,7 @@ gate: gnn passed in 2.85s
 ### `lint`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh lint
+./run.sh lint
 ```
 
 ```text
@@ -139,7 +139,7 @@ gate: lint passed in 0.12s
 ### `package`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh package
+./run.sh package
 ```
 
 ```text
@@ -149,7 +149,7 @@ gate: package passed in 18.33s
 ### `test-fast`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh test-fast
+./run.sh test-fast
 ```
 
 ```text
@@ -161,7 +161,7 @@ gate: test-fast passed in 46.25s
 ### `test-full`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh test-full
+./run.sh test-full
 ```
 
 ```text
@@ -177,7 +177,7 @@ gate: test-full passed in 375.87s
 ### `types`
 
 ```text
-/Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/active_inference_power/run.sh types
+./run.sh types
 ```
 
 ```text
