@@ -49,6 +49,7 @@ QUALITY_INPUT_DIRECTORIES = (
 )
 QUALITY_INPUT_ROOT_FILES = (
     ".gitignore",
+    ".python-version",
     ".zenodo.json",
     "AGENTS.md",
     "CITATION.cff",
