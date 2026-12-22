@@ -14,6 +14,12 @@ From the repository root, prepare the development environment once:
 env -u VIRTUAL_ENV uv sync --locked --extra dev
 ```
 
+The gates cover Python 3.12, 3.13 and 3.14. The committed
+[`.python-version`](../.python-version) selects 3.14, the version the static
+checks use, so uv does not pick a newer interpreter that the locked JAX build
+has no wheels for. Add `-p 3.12` or `-p 3.13` to the command to check another
+supported version. Advance the file only after the lock supports the new version.
+
 The `dev` extra supplies the test, coverage, lint, and type-check tools.
 Reuse that project environment across arms; the gate runner does not need a
 new dependency synchronization for every check. The optional demo application

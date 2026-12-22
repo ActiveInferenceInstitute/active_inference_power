@@ -20,6 +20,20 @@ env -u VIRTUAL_ENV uv sync --locked --extra dev
 Then repeat the import with `./.venv/bin/python`. Add `--extra demo` only when
 the optional Streamlit application is needed.
 
+## `uv sync` says `jaxlib` can't be installed
+
+uv has selected an interpreter that the locked JAX build has no wheels for,
+such as CPython 3.15. The committed [`.python-version`](../../.python-version)
+normally selects 3.14. Check for a `UV_PYTHON` setting or a `-p` option that
+overrides it, then sync with a supported version:
+
+```bash
+env -u VIRTUAL_ENV -u UV_PYTHON uv sync --locked --extra dev
+```
+
+The [run guide](../RUN_GUIDE.md#one-locked-environment) lists the supported
+versions.
+
 ## Manuscript hydration says results or quality are missing
 
 Do not repair a partially generated candidate in place. Start one new,
