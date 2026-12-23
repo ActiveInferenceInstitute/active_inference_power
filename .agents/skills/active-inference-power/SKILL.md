@@ -19,7 +19,8 @@ Use this skill when changing the package, experiment, figures, or manuscript.
 ```
 
 See [the gate run guide](../../../docs/RUN_GUIDE.md) for individual arms;
-CI calls the same dispatcher. The fast selection is not release-quality evidence.
+the local CI-equivalent sequence calls the same dispatcher. The fast selection
+is not release-quality evidence.
 
 For an isolated release candidate, follow the complete documented sequence in
 [`docs/guides/agent_instructions.md`](../../../docs/guides/agent_instructions.md): result
