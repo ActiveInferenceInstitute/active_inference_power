@@ -69,8 +69,8 @@ publication candidate. For a full isolated candidate and the PDF/HTML review
 sequence, use the [quickstart](docs/guides/quickstart.md) and
 [rendering pipeline](docs/publication/rendering_pipeline.md).
 
-For the stronger non-release fast-bundle check used by continuous integration,
-keep the same fresh root and add a passing quality receipt and strict
+For the stronger non-release fast-bundle check used by the local CI-equivalent
+sequence, keep the same fresh root and add a passing quality receipt and strict
 hydration before running the read-only integrity audit:
 
 ```bash
