@@ -28,10 +28,13 @@ release or campaign certificates.
 
 The traces include both an evaluation view with hidden state labels and a
 visible view containing only the actions and observations available to the
-agent. The adaptive example also emits the independent split-stream
-confirmation result for its context-control scenario; that example output is a
-conditional diagnostic, not the suite's separately declared static,
-hash-bound formal split-confirmation channel. Target-specific e-process
+agent. The adaptive example also reports a split-stream diagnostic for a
+separate static all-null scenario. Each replicate pair reuses one selection
+history (recorded by target and digest) with two independent confirmation
+draws. The two arms report null rejection counts, rates, and Wilson Monte
+Carlo intervals across pairs. These are finite estimates for the declared
+null, not a calibration guarantee or the suite's formal split-confirmation
+result. Target-specific e-process
 crossings in the action loop have only the declared per-target
 optional-stopping role, make no FWER/FDR claim, and are distinct from the
 diagnostic all-action likelihood-ratio product. Online-FDR and e-process
