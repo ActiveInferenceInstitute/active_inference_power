@@ -81,7 +81,7 @@ The authoritative pin is [`models/gnn-pin.json`](../models/gnn-pin.json), using
 schema `gnn-importer-pin/v1`. It identifies
 `ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v2026.12.12`,
 version `2026.12.12`, and exact commit
-`2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`. The parser entry point is
+`20989d4af4b57e8afcce95bf1106c8ccf980c253`. The parser entry point is
 `gnn.parsers.markdown_parser:MarkdownGNNParser`; the pin also retains its
 recording dates. Do not replace this identity with the current upstream branch.
 
