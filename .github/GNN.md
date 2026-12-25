@@ -5,7 +5,7 @@
 [`models/gnn-pin.json`](../models/gnn-pin.json), schema
 `gnn-importer-pin/v1`, pinning
 `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v2026.12.12`,
-version `2026.12.12`, commit `2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`,
+version `2026.12.12`, commit `20989d4af4b57e8afcce95bf1106c8ccf980c253`,
 with parser entry point `gnn.parsers.markdown_parser:MarkdownGNNParser`.
 
 Hosted GitHub Actions is currently unavailable for the organization, so the job

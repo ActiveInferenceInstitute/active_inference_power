@@ -65,7 +65,7 @@ SHIPPED_SPECS = sorted((ROOT / SPEC_DIRNAME).glob("*.gnn.md"))
 #: The canonical workstream pin. Bumping it is a deliberate act: this test pins
 #: the pin, so a silent re-pin cannot pass unnoticed.
 CANONICAL_TAG = "v2026.12.12"
-CANONICAL_COMMIT = "2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5"
+CANONICAL_COMMIT = "20989d4af4b57e8afcce95bf1106c8ccf980c253"
 CANONICAL_VERSION = "2026.12.12"
 CANONICAL_RECORDED = "2026-12-12"
 
