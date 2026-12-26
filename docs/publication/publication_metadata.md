@@ -13,6 +13,13 @@ The PDF cover uses the concept DOI; the reproducibility section names the
 version DOI, record, and exact GitHub release. The abstract remains
 repository-only and intentionally contains neither DOI nor Zenodo language.
 
+The version in `pyproject.toml`, `CITATION.cff`, `codemeta.json`, and
+`.zenodo.json` identifies the published `v1.0.0` archive. Run
+`./run.sh package` from the repository root to build, install, and import a
+temporary validation wheel without changing the version. Keep this wheel
+local. Before distributing any later revision, bump the distribution version
+and update the release metadata together.
+
 The identifiers were reserved through a production Zenodo draft and are
 verified after publication against the public record. Zenodo's draft response
 provides the reserved version DOI and `conceptrecid`; the concept DOI is
