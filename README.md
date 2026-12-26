@@ -249,6 +249,12 @@ specific v1 archive. The matching Zenodo record is
 chain and its deliberately bounded scientific claims are documented in
 [`docs/publication/publication_metadata.md`](docs/publication/publication_metadata.md).
 
+The version in `pyproject.toml`, `CITATION.cff`, `codemeta.json`, and
+`.zenodo.json` identifies the published `v1.0.0` archive. For local validation,
+`./run.sh package` builds and installs a temporary wheel without changing
+that version. Before distributing any later revision, bump the distribution
+version and update the release metadata together.
+
 ## License and third-party material
 
 Project source is licensed under the [MIT License](LICENSE). The compact

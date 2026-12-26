@@ -8,6 +8,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "active_inference_power"
+# Keep v1.0.0 for the published archive. Local validation may build temporary
+# wheels. Before distributing a later revision, bump the version and update
+# the release metadata together.
 version = "1.0.0"
 description = "Conditional adaptive-study design comparisons, multiple testing, and reproducible FDR evidence"
 authors = [

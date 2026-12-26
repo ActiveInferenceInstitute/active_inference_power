@@ -37,16 +37,22 @@ with are the pinned release's bytes rather than the checkout's live working
 tree. The checkout stays read-only: the script reads it with
 `git cat-file` / `git archive` only.
 
-The cutover is recorded here because it changed what this job proves:
+The following historical pins explain when the shared reader became available.
 
-- **Old pin:** `v5.0.3` at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`. That
-  revision predates `src/gnn/importers.py`, so this repository carried an
-  interim local pin reader (`active_inference_power.gnn_specs.load_upstream_pin`)
-  behind the same arm and could not call `python -m gnn.importers`.
-- **New pin:** `v5.1.0` at `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`. It ships
-  the reader, so the interim reader and its pin-shape tests were deleted in the
-  same change: reading a pin, validating it with its pointer, and validating
-  specification syntax each have one home again.
+- **Historical old pin:** `v5.0.3` at
+  `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`. That revision predates
+  `src/gnn/importers.py`, so this repository carried an interim local pin reader
+  (`active_inference_power.gnn_specs.load_upstream_pin`) behind the same arm
+  and could not call `python -m gnn.importers`.
+- **Historical new pin at that cutover:** `v5.1.0` at
+  `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`. It ships the reader, so the
+  interim reader and its pin-shape tests were deleted in the same change:
+  reading a pin, validating it with its pointer, and validating specification
+  syntax each have one home again.
+- **Active pin history after that cutover:** the pin later advanced to `v6.0.0`
+  at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`, and then to the current
+  `v2026.12.12` at `20989d4af4b57e8afcce95bf1106c8ccf980c253` recorded at the
+  top of this document and in [`models/gnn-pin.json`](../models/gnn-pin.json).
 
 After the reader, the arm keeps the two member checks it already owned:
 [`scripts/validate_gnn_specs.py`](../scripts/validate_gnn_specs.py) binds every
