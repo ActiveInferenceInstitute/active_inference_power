@@ -218,18 +218,26 @@ freedom two times $n$ less two for equal-sized groups.
 fallback is used only when SciPy returns a non-finite noncentral-t tail at very
 large noncentrality.
 
-For independent two-groups p-values, the asymptotic BH threshold $t^*$ is the
-largest solution of
+For independent two-groups p-values, let $\pi_0$ be the null fraction and
+$G(t)$ the probability that an alternative p-value is at most $t$. Uniform
+null p-values contribute $\pi_0 t$ to the mixture probability
+$F(t)=\pi_0 t+(1-\pi_0)G(t)$. Replacing the rank fraction $k/m$ in the
+BH rule by $F(t)$ gives the limiting threshold
+$t^*=\sup\{t\in[0,\alpha]\mid t\le\alpha F(t)\}$, the largest solution of
 
 \begin{equation}
-t^*=\alpha\left[\pi_0+(1-\pi_0)G(t^*)\right],
-\qquad G(t)=\Phi(z_t+\text{effect}),\quad \Phi(z_t)=t,
+t^*=\alpha\left[\pi_0 t^*+(1-\pi_0)G(t^*)\right].
 \label{eq:bh-fixed-point}
 \end{equation}
 
-and asymptotic average power is $G(t^*)$ [@genovese2002operating]. This is a
-model-based asymptotic comparison, not a replacement for the finite-sample
-simulation.
+For a Gaussian shift $\mu$ and $z_u=\Phi^{-1}(u)$, the upper-tail test has
+$G(t)=\Phi(z_t+\mu)$. The two-sided test has
+$G(t)=\Phi(z_{t/2}+\mu)+\Phi(z_{t/2}-\mu)$.
+With alternatives present, asymptotic average power is $G(t^*)$
+[@genovese2002operating]. Both tests have zero limiting threshold at zero
+shift. The same holds for negative shifts in the upper-tail test. With no
+alternatives the threshold is zero, and the TPR convention gives zero power.
+The finite-sample curves apply the BH step-up rule in each replication.
 
 ## Executable generative-process regimes {#sec:simulation}
 

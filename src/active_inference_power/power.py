@@ -2,17 +2,18 @@
 
 Closed-form power calculations for the canonical z- and t-tests plus the
 Genovese-Wasserman asymptotic average power of the Benjamini-Hochberg procedure.
-Everything here is deterministic and built on :mod:`scipy.stats` survival
-functions -- there is no Monte-Carlo estimation in this module.
-
-Deterministic package domain code: imports ``numpy`` and ``scipy`` only, never
-``infrastructure.*``.
+The calculations are deterministic and use only the standard library, NumPy
+and SciPy. There is no Monte-Carlo estimation in this module.
 """
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
+from scipy.integrate import quad
 from scipy.optimize import brentq
+from scipy.special import log_ndtr, ndtri_exp
 from scipy.stats import nct, norm
 from scipy.stats import t as t_dist
 
@@ -212,27 +213,22 @@ def required_sample_size(
     return lo
 
 
-def _alt_pvalue_cdf(t: float, effect: float, sided: int) -> float:
-    """Alternative-hypothesis CDF of a z-test p-value at threshold ``t``.
+def _log_tail_ratio(z: float, shift: float, sided: int, log_t: float) -> float:
+    """Return log(G(t)/t) at the Gaussian cutoff z, where t = sided * Phi(-z)."""
+    if shift <= 1.0 / (1.0 + abs(z)):
+        # For nearly equal tails, subtracting log CDFs loses the signal.
+        # Integrate the change in G(t)/t from zero shift. Here |z*u| <= 1
+        # and phi(z+u)/phi(z-u) = exp(-2*z*u) for the two-sided correction.
+        def derivative(u: float) -> float:
+            density = math.exp(-0.5 * (z - u) ** 2 - log_t) / math.sqrt(2.0 * math.pi)
+            return density if sided == 1 else -density * math.expm1(-2.0 * z * u)
 
-    ``G(t) = P(p <= t | H1)`` when the test statistic is shifted by ``effect``.
+        return math.log1p(quad(derivative, 0.0, shift)[0])
 
-    Args:
-        t: p-value threshold in ``(0, 1]``.
-        effect: Mean shift of the z-statistic under the alternative.
-        sided: ``1`` (upper-tail) or ``2`` (two-sided).
-
-    Returns:
-        The probability that a shifted-alternative p-value falls at or below
-        ``t``, a value in ``[0, 1]``.
-    """
-    if sided == 1:
-        # p = 1 - Phi(z); p <= t  <=>  z >= Phi^{-1}(1 - t).
-        z_crit = norm.ppf(1.0 - t)
-        return float(norm.sf(z_crit - effect))
-    # Two-sided: p = 2(1 - Phi(|z|)); p <= t <=> |z| >= Phi^{-1}(1 - t/2).
-    z_crit = norm.ppf(1.0 - t / 2.0)
-    return float(norm.sf(z_crit - effect) + norm.cdf(-z_crit - effect))
+    log_g = log_ndtr(shift - z)
+    if sided == 2:
+        log_g = np.logaddexp(log_g, log_ndtr(-shift - z))
+    return float(log_g - log_t)
 
 
 def average_power_bh(
@@ -244,12 +240,13 @@ def average_power_bh(
     """Genovese-Wasserman asymptotic average power of Benjamini-Hochberg.
 
     Under independence, the BH rejection threshold converges to the largest
-    fixed point ``t*`` in ``(0, alpha]`` of
+    fixed point ``t*`` in ``[0, alpha]`` of
 
-        ``t = alpha * (pi0 + (1 - pi0) * G(t))``
+        ``t = alpha * (pi0 * t + (1 - pi0) * G(t))``
 
-    where ``G`` is the alternative p-value CDF (:func:`_alt_pvalue_cdf`). The
-    asymptotic average power is ``G(t*)``.
+    where null p-values are uniform and ``G`` is the alternative p-value CDF.
+    Power is zero with no alternatives, no shift, or a negative shift in
+    an upper-tail test. Two-sided power depends on the absolute shift.
 
     Args:
         effect: Mean shift of the alternative z-statistics (must be finite).
@@ -261,45 +258,35 @@ def average_power_bh(
         The asymptotic average power ``G(t*)``, a value in ``[0, 1]``.
 
     Raises:
-        ValueError: If ``pi0`` is outside ``[0, 1]``, ``alpha`` is outside
-            ``(0, 1)``, or ``sided`` is invalid.
+        ValueError: If ``effect`` is non-finite, ``pi0`` is outside ``[0, 1]``,
+            ``alpha`` is outside ``(0, 1)``, or ``sided`` is invalid.
     """
     _check_alpha(alpha)
     _check_sided(sided)
     if not (0.0 <= pi0 <= 1.0):
         raise ValueError(f"pi0 must be in [0, 1], got {pi0!r}")
+    if not math.isfinite(effect):
+        raise ValueError(f"effect must be finite, got {effect!r}")
+    shift = abs(effect) if sided == 2 else effect
+    if pi0 == 1.0 or shift <= 0.0:
+        return 0.0
 
-    def g(t: float) -> float:
-        return _alt_pvalue_cdf(t, effect, sided)
+    # At a positive crossing, power / t = 1 + (1-alpha)/(alpha*(1-pi0)).
+    # G(t)/t decreases strictly from infinity to one for a positive shift
+    # (the normal and folded normal likelihood ratios increase with z).
+    # Solve for log power to exclude the zero root and retain tiny thresholds.
+    log_excess = math.log1p(-alpha) - math.log(alpha) - math.log1p(-pi0)
+    log_ratio = float(np.logaddexp(0.0, log_excess))
 
-    if pi0 >= 1.0:
-        # Pure null: fixed point is t* = alpha exactly.
-        return g(alpha)
+    def gap(log_power: float) -> float:
+        log_t = log_power - log_ratio
+        z = -float(ndtri_exp(log_t - math.log(sided)))
+        return _log_tail_ratio(z, shift, sided, log_t) - log_ratio
 
-    def fixed_point_gap(t: float) -> float:
-        return alpha * (pi0 + (1.0 - pi0) * g(t)) - t
-
-    # h(alpha) <= 0 and h(0+) = alpha * pi0 > 0, so a root exists in (0, alpha].
-    # Scan downward from alpha to isolate the LARGEST sign change, then refine.
-    gap_hi = fixed_point_gap(alpha)
-    if abs(gap_hi) < 1e-14:
-        return g(alpha)
-
-    n_grid = 512
-    grid = np.linspace(alpha, alpha / n_grid, n_grid)
-    t_upper = alpha
-    gap_upper = gap_hi
-    for t_lower in grid[1:]:
-        gap_lower = fixed_point_gap(t_lower)
-        if gap_upper == 0.0:
-            return g(t_upper)
-        if gap_lower == 0.0:
-            return g(t_lower)
-        if gap_lower * gap_upper < 0.0:
-            root = brentq(fixed_point_gap, t_lower, t_upper, xtol=1e-14)
-            return g(root)
-        t_upper, gap_upper = t_lower, gap_lower
-    # Fallback: bracket the whole interval down to a tiny floor.
-    t_floor = alpha / (n_grid * 1e3)
-    root = brentq(fixed_point_gap, t_floor, alpha, xtol=1e-14)
-    return g(root)
+    # Half the smallest positive float is the rounding boundary for power.
+    lower = math.log(math.ulp(0.0)) - math.log(2.0)
+    if gap(lower) <= 0.0:
+        return 0.0
+    if gap(0.0) >= 0.0:
+        return 1.0
+    return math.exp(brentq(gap, lower, 0.0, xtol=1e-14))

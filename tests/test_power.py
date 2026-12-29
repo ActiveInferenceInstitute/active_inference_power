@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 from scipy.stats import norm
 
+from active_inference_power import average_power_bh, benjamini_hochberg
 from active_inference_power.power import (
-    average_power_bh,
     cohens_d,
     required_sample_size,
     t_test_power,
@@ -244,23 +244,17 @@ def test_required_n_bad_nmax_raises() -> None:
 # --------------------------------------------------------------------------- #
 
 
-def _g_one_sided(t: float, effect: float) -> float:
-    return float(norm.sf(norm.ppf(1.0 - t) - effect))
+@pytest.mark.parametrize("sided", [1, 2])
+def test_avg_power_no_alternatives_or_no_shift(sided: int) -> None:
+    # In both cases the mixture is uniform, so t = alpha * t has only root 0.
+    assert average_power_bh(3.0, 1.0, 0.05, sided) == 0.0
+    for pi0 in (0.0, 0.5, 0.9):
+        assert average_power_bh(0.0, pi0, 0.05, sided) == 0.0
 
 
-def test_avg_power_pi0_one_returns_g_alpha() -> None:
-    alpha, effect = 0.05, 3.0
-    assert average_power_bh(effect, 1.0, alpha) == pytest.approx(
-        _g_one_sided(alpha, effect), abs=1e-12
-    )
-
-
-def test_avg_power_effect_zero_matches_closed_form() -> None:
-    # effect=0 => G(t)=t => fixed point t* = alpha*pi0 / (1 - alpha*(1-pi0)).
-    alpha = 0.05
-    for pi0 in (0.9, 0.5, 0.2):
-        t_star = alpha * pi0 / (1.0 - alpha * (1.0 - pi0))
-        assert average_power_bh(0.0, pi0, alpha) == pytest.approx(t_star, abs=1e-10)
+def test_avg_power_adverse_shift() -> None:
+    assert average_power_bh(-3.0, 0.8, 0.05) == 0.0
+    assert average_power_bh(-3.0, 0.8, 0.05, 2) == average_power_bh(3.0, 0.8, 0.05, 2)
 
 
 def test_avg_power_monotone_increasing_in_effect() -> None:
@@ -270,15 +264,9 @@ def test_avg_power_monotone_increasing_in_effect() -> None:
     assert all(0.0 <= v <= 1.0 for v in vals)
 
 
-def test_avg_power_increasing_in_pi0() -> None:
-    # Genovese-Wasserman: t* solves t = alpha*(pi0 + (1-pi0)*G(t)). At pi0=1 the
-    # threshold is exactly alpha (its maximum); lowering pi0 lowers the threshold
-    # and hence the per-alternative power G(t*). So average power RISES with pi0.
-    alpha, effect = 0.05, 3.0
-    vals = [average_power_bh(effect, p, alpha) for p in (0.2, 0.5, 0.8, 0.95)]
-    assert all(b > a for a, b in zip(vals, vals[1:]))
-    # The top of the ladder equals the pi0==1 limit G(alpha).
-    assert vals[-1] < average_power_bh(effect, 1.0, alpha)
+def test_avg_power_decreases_with_null_fraction() -> None:
+    vals = [average_power_bh(3.0, p, 0.05) for p in (0.0, 0.2, 0.5, 0.8, 0.95, 1.0)]
+    assert all(b < a for a, b in zip(vals, vals[1:]))
 
 
 def test_avg_power_two_sided_runs_and_bounded() -> None:
@@ -289,22 +277,72 @@ def test_avg_power_two_sided_runs_and_bounded() -> None:
     assert p <= average_power_bh(3.0, 0.8, 0.05, sided=1) + 1e-9
 
 
-def test_avg_power_fixed_point_satisfied() -> None:
-    # Verify t* actually solves the fixed-point equation, then power = G(t*).
-    alpha, effect, pi0 = 0.05, 2.5, 0.7
-    power = average_power_bh(effect, pi0, alpha, sided=1)
-    # Recover t* from power via G^{-1}: G(t)=Phi(Phi^{-1}(t)+effect)=power
-    # => Phi^{-1}(t) = Phi^{-1}(power) - effect => t* = Phi(Phi^{-1}(power)-effect).
-    t_star = float(norm.cdf(norm.ppf(power) - effect))
-    lhs = t_star
-    rhs = alpha * (pi0 + (1.0 - pi0) * _g_one_sided(t_star, effect))
-    assert lhs == pytest.approx(rhs, abs=1e-8)
+@pytest.mark.parametrize(
+    "effect, pi0, sided, z",
+    [
+        (2.5, 0.7, 1, 2.5),
+        (1.0, 0.5, 1, 4.0),
+        (0.5, 0.0, 1, 9.5),  # threshold far below machine epsilon
+        (0.8, 0.8, 2, 1.2),  # both tails contribute
+        (-3.0, 0.8, 2, 2.75),
+    ],
+)
+def test_avg_power_known_crossing(effect: float, pi0: float, sided: int, z: float) -> None:
+    # Choose the critical z first. The population fraction below its p-value
+    # is F(t), so the BH line through this nonzero crossing has alpha = t/F(t).
+    t = sided * norm.sf(z)
+    power = norm.sf(z - effect)
+    if sided == 2:
+        power += norm.sf(z + effect)
+    alpha = t / (pi0 * t + (1.0 - pi0) * power)
+    assert average_power_bh(effect, pi0, alpha, sided) == pytest.approx(
+        power, rel=1e-10, abs=0.0
+    )
+
+
+def test_avg_power_matches_bh_step_up_on_midpoint_quantiles() -> None:
+    # Deterministic quantiles of each group give a finite step-up check
+    # independent of the analytic solver, to within one alternative rank.
+    m0, m1 = 8000, 2000
+    null = (np.arange(m0) + 0.5) / m0
+    alt = norm.sf(norm.ppf((np.arange(m1) + 0.5) / m1) + 3.0)
+    bh = benjamini_hochberg(np.concatenate((null, alt)), 0.05)
+    assert average_power_bh(3.0, 0.8, 0.05) == pytest.approx(
+        bh.rejected[m0:].mean(), abs=1 / m1
+    )
+
+
+@pytest.mark.parametrize(
+    "effect, pi0, alpha, sided, expected",
+    [
+        (3.0, 0.8, 0.05, 1, 0.7137876891070682),
+        (1.0, 0.5, 0.05, 1, 0.001832432016034831),
+        # The threshold can underflow even when power is substantial.
+        (39.0, 0.9, np.nextafter(0.0, 1.0), 1, 0.6782294037442158),
+        # For tiny shifts and levels near one, G(t) is almost equal to t.
+        (1e-12, 0.5, 1.0 - 1e-12, 1, 0.05799777259247048),
+        (1e-8, 0.5, np.nextafter(1.0, 0.0), 2, 0.05422931493252273),
+        (0.1, 0.8, 0.05, 1, 0.0),  # power itself rounds to zero
+    ],
+)
+def test_avg_power_reference_values(
+    effect: float, pi0: float, alpha: float, sided: int, expected: float
+) -> None:
+    # Independent 85-digit bisection of alpha * F(t) - t in critical z,
+    # with t = sided * erfc(z / sqrt(2)) / 2 and the binary64 inputs above.
+    assert average_power_bh(effect, pi0, alpha, sided) == pytest.approx(
+        expected, rel=1e-10, abs=0.0
+    )
 
 
 def test_avg_power_huge_effect_saturates() -> None:
-    # Enormous effect: G(alpha) ~ 1, gap at alpha ~ 0 -> early-return branch.
-    p = average_power_bh(15.0, 0.8, 0.05)
-    assert p == pytest.approx(1.0, abs=1e-6)
+    assert average_power_bh(15.0, 0.8, 0.05) == pytest.approx(1.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("effect", [np.nan, np.inf, -np.inf])
+def test_avg_power_nonfinite_effect_raises_even_without_alternatives(effect: float) -> None:
+    with pytest.raises(ValueError, match="effect"):
+        average_power_bh(effect, 1.0, 0.05)
 
 
 def test_avg_power_invalid_pi0_raises() -> None:
