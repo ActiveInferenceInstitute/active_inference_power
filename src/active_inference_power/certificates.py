@@ -409,7 +409,15 @@ def certify_storey_split_confirmation(
     split_fdr = float(np.mean(fdp_split))
     split_power = float(np.mean(power_split))
     split_fwer = float(np.mean(fwer_split))
-    split_stderr = _binomial_stderr(split_fdr, int(n_reps))
+    # FDR is the mean of per-replication FDPs, not an event rate, so its
+    # Monte-Carlo error is the sample standard error (as in the BH/BY
+    # certificates). The Bernoulli formula is an upper bound for values in
+    # [0, 1] and would widen the acceptance band.
+    split_stderr = (
+        float(np.std(fdp_split, ddof=1) / np.sqrt(len(fdp_split)))
+        if len(fdp_split) > 1
+        else 0.0
+    )
     bh_fdr = float(np.mean(fdp_bh))
     bh_power = float(np.mean(power_bh))
     passes = bool(split_fdr <= float(alpha) + BAND_SIGMA * split_stderr)

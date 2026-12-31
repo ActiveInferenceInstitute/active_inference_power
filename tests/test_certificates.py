@@ -266,6 +266,39 @@ def test_storey_split_confirmation_fast_calibration_passes() -> None:
     assert cert["n_reps"] == 120
 
 
+def test_storey_split_confirmation_band_uses_fdp_sample_standard_error() -> None:
+    """The FDR band comes from the spread of per-replication FDPs.
+
+    FDP is a proportion per replication, so its mean has a smaller Monte-Carlo
+    error than a Bernoulli event rate with the same mean. The replications are
+    recomputed here from the same seed stream through the public procedures.
+    """
+    from active_inference_power._types import TwoGroupsConfig
+    from active_inference_power.corrections import storey_qvalue_split_confirmation
+    from active_inference_power.error_rates import classify
+    from active_inference_power.simulation import generate_pvalues
+
+    m, n_reps, seed, alpha = 80, 120, 11, 0.05
+    cert = certify_storey_split_confirmation(m=m, n_reps=n_reps, seed=seed, alpha=alpha)
+    config = TwoGroupsConfig(m=m, pi0=0.8, effect=3.0, rho=0.0, sided=1, seed=seed)
+    children = np.random.SeedSequence(seed).spawn(n_reps * 2)
+    fdp = []
+    for index in range(n_reps):
+        selection_p, _ = generate_pvalues(config, np.random.default_rng(children[2 * index]))
+        confirmation_p, is_alt = generate_pvalues(
+            config, np.random.default_rng(children[2 * index + 1])
+        )
+        split = storey_qvalue_split_confirmation(
+            selection_p, confirmation_p, alpha, lambda_=0.5, confidence=0.99
+        )
+        fdp.append(classify(split.rejected, is_alt).fdp)
+    split_fdp = np.asarray(fdp, dtype=float)
+    assert _field(cert, "estimate") == pytest.approx(float(split_fdp.mean()))
+    expected = float(split_fdp.std(ddof=1) / np.sqrt(n_reps))
+    assert _field(cert, "stderr") == pytest.approx(expected)
+    assert _field(cert, "stderr") < _binomial_stderr(float(split_fdp.mean()), n_reps)
+
+
 def test_storey_split_confirmation_validates_preregistered_parameters() -> None:
     with pytest.raises(ValueError, match="lambda"):
         certify_storey_split_confirmation(m=20, n_reps=10, lambda_=1.0)
